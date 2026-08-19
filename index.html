@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFG Quest — Context-Free Grammar Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated glassy background -->
+  <div class="bg" aria-hidden="true">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <main class="app">
+    <!-- ===== Title bar ===== -->
+    <header class="titlebar glass">
+      <div class="brand">
+        <span class="brand-icon">⚗</span>
+        <span class="brand-text">CFG<span class="brand-accent"> QUEST</span></span>
+      </div>
+      <div class="titlebar-actions">
+        <button class="glass-btn" id="btnCheat" title="Grammar cheat-sheet (G = V,T,P,S)">Σ G</button>
+        <button class="glass-btn" id="btnSound" title="Toggle sound">♪</button>
+        <button class="glass-btn" id="btnDemo" title="Auto-demo for presentations">▶ DEMO</button>
+      </div>
+    </header>
+
+    <!-- ===== Screen: Title ===== -->
+    <section class="screen active" id="screenTitle">
+      <div class="hero glass">
+        <p class="hero-kicker">AN INTERACTIVE ADVENTURE THROUGH FORMAL LANGUAGES</p>
+        <h1 class="hero-title">CFG <span>QUEST</span></h1>
+        <p class="hero-sub">
+          A target string is <b>given</b> — find its grammar, derive it step by step,
+          and build its parse tree. Three difficulties, real CFG theory.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" id="btnStart">▶ START QUEST</button>
+          <button class="btn-ghost" id="btnDemoStart">AUTO-DEMO</button>
+        </div>
+        <div class="hero-meta">
+          <span>⚗ Grammar: G = (V, T, P, S) — the 4-tuple</span>
+          <span>✦ From first principles — no shortcuts</span>
+        </div>
+      </div>
+
+      <div class="title-cards">
+        <div class="glass mini-card">
+          <div class="mini-icon">🧠</div>
+          <h3>Learn</h3>
+          <p>Derivations, parse trees, validity, recursion &amp; ambiguity — explained in-game.</p>
+        </div>
+        <div class="glass mini-card">
+          <div class="mini-icon">🏆</div>
+          <h3>Compete</h3>
+          <p>Score, combos, stars and best-score records for every difficulty.</p>
+        </div>
+        <div class="glass mini-card">
+          <div class="mini-icon">🎓</div>
+          <h3>Present</h3>
+          <p>Auto-demo mode plays the whole game perfectly for class presentations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen: Difficulty select ===== -->
+    <section class="screen" id="screenSelect">
+      <div class="screen-head">
+        <button class="btn-ghost back-btn" id="btnBackSelect">← BACK</button>
+        <h2 class="screen-title">SELECT A DIFFICULTY</h2>
+        <div class="total-stars" id="totalStars">★ 0/9</div>
+      </div>
+      <div class="level-grid" id="difficultyGrid"><!-- difficulty cards injected --></div>
+      <div class="practice-strip">
+        <div class="glass practice-card" id="practiceCard">
+          <div class="practice-info">
+            <div class="mini-icon">🎯</div>
+            <div>
+              <h3>PRACTICE MODE</h3>
+              <p>Endless Valid / Invalid rounds on the <b>apple/book/pen</b> grammar. Unlocks after clearing EASY.</p>
+            </div>
+          </div>
+          <button class="btn-primary" id="btnPractice">▶ PRACTICE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen: Game ===== -->
+    <section class="screen" id="screenGame">
+      <div class="hud glass">
+        <div class="hud-left">
+          <button class="btn-ghost back-btn" id="btnQuit">✕</button>
+          <div class="hud-title">
+            <span class="hud-levelno" id="hudLevelNo">EASY · ROUND 1/2</span>
+            <span class="hud-name" id="hudLevelName">TARGET: —</span>
+          </div>
+        </div>
+        <div class="hud-mid">
+          <div class="hud-chip" title="Lives"><span class="hud-icon">♥</span><b id="hudLives">3</b></div>
+          <div class="hud-chip" title="Score"><span class="hud-icon">◆</span><b id="hudScore">0</b></div>
+          <div class="hud-chip combo" title="Combo"><span class="hud-icon">⚡</span><b id="hudCombo">×0</b></div>
+          <div class="hud-chip" title="Hints"><span class="hud-icon">💡</span><b id="hudHints">2</b></div>
+        </div>
+        <div class="hud-right">
+          <div class="stars" id="hudStars"><span>☆</span><span>☆</span><span>☆</span></div>
+          <div class="progress"><div class="progress-fill" id="hudProgress"></div></div>
+        </div>
+      </div>
+
+      <div class="target-banner glass">
+        <span class="target-label">TARGET STRING</span>
+        <span class="target-value" id="targetValue">ab</span>
+        <span class="target-sub" id="targetSub">Round 1 of 2</span>
+      </div>
+
+      <div class="phase-chips" id="phaseChips">
+        <span class="phase-chip" data-phase="0">☑ STRINGS</span>
+        <span class="phase-chip" data-phase="1">GRAMMAR</span>
+        <span class="phase-chip" data-phase="2">DERIVATION</span>
+        <span class="phase-chip" data-phase="3">PARSE TREE</span>
+      </div>
+
+      <div class="stage glass" id="gameStage">
+        <!-- question content injected per phase -->
+      </div>
+
+      <div class="stage-bottom" id="gameBottom">
+        <button class="btn-ghost" id="btnHint">💡 HINT <span id="hintCount">(2)</span></button>
+        <button class="btn-ghost skip-btn" id="btnSkip">↷ SKIP</button>
+        <div class="concept-tag" id="conceptTag">CONCEPT: DERIVATION</div>
+      </div>
+    </section>
+
+    <!-- ===== Screen: Practice ===== -->
+    <section class="screen" id="screenPractice">
+      <div class="screen-head">
+        <button class="btn-ghost back-btn" id="btnBackPractice">← BACK</button>
+        <h2 class="screen-title">PRACTICE MODE</h2>
+        <div class="total-stars" id="practiceStreak">STREAK 0</div>
+      </div>
+      <div class="stage glass practice-stage">
+        <p class="practice-grammar">
+          S → I <span class="alt">|</span> I,S &nbsp;·&nbsp; I → apple <span class="alt">|</span> book <span class="alt">|</span> pen
+        </p>
+        <div class="practice-string" id="practiceString">apple,book</div>
+        <div class="practice-actions">
+          <button class="btn-good" id="btnValid">✓ VALID</button>
+          <button class="btn-bad" id="btnInvalid">✕ INVALID</button>
+        </div>
+        <p class="practice-feedback" id="practiceFeedback"></p>
+        <div class="practice-stats">
+          <span>SCORE <b id="practiceScore">0</b></span>
+          <span>ROUND <b id="practiceRound">1</b></span>
+          <span>ACCURACY <b id="practiceAcc">100%</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Overlay: Teach moment ===== -->
+    <div class="overlay" id="overlayTeach" hidden>
+      <div class="glass modal teach-modal">
+        <div class="teach-head" id="teachHead">✕ INCORRECT</div>
+        <p class="teach-correct" id="teachCorrect"></p>
+        <p class="teach-explain" id="teachExplain"></p>
+        <div class="teach-rule glass" id="teachRule"></div>
+        <button class="btn-primary" id="btnTeachNext">GOT IT, CONTINUE →</button>
+      </div>
+    </div>
+
+    <!-- ===== Overlay: Hint ===== -->
+    <div class="overlay" id="overlayHint" hidden>
+      <div class="glass modal hint-modal">
+        <div class="teach-head">💡 HINT</div>
+        <p class="teach-explain" id="hintText"></p>
+        <button class="btn-primary" id="btnHintClose">OK</button>
+      </div>
+    </div>
+
+    <!-- ===== Overlay: Level complete ===== -->
+    <div class="overlay" id="overlayWin" hidden>
+      <div class="glass modal win-modal">
+        <div class="win-title" id="winTitle">DIFFICULTY CLEAR!</div>
+        <div class="win-stars" id="winStars">★★★</div>
+        <div class="win-stats">
+          <span>SCORE <b id="winScore">0</b></span>
+          <span>BEST <b id="winBest">0</b></span>
+          <span>TIME <b id="winTime">0s</b></span>
+        </div>
+        <div class="win-actions">
+          <button class="btn-ghost" id="btnWinReplay">↻ REPLAY</button>
+          <button class="btn-primary" id="btnWinNext">NEXT DIFFICULTY →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Overlay: Level failed ===== -->
+    <div class="overlay" id="overlayLose" hidden>
+      <div class="glass modal lose-modal">
+        <div class="lose-title">OUT OF LIVES</div>
+        <p class="teach-explain">The grammar defeated you this time. Review the rules and try again — a language engineer never gives up!</p>
+        <div class="win-actions">
+          <button class="btn-ghost" id="btnLoseSelect">DIFFICULTY SELECT</button>
+          <button class="btn-primary" id="btnLoseRetry">↻ RETRY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Overlay: Cheat-sheet ===== -->
+    <div class="overlay" id="overlayCheat" hidden>
+      <div class="glass modal cheat-modal">
+        <div class="cheat-headbar">
+          <div class="teach-head">Σ GRAMMAR CHEAT-SHEET</div>
+          <button class="btn-ghost cheat-back" id="btnCheatClose" aria-label="Close grammar cheat-sheet">← BACK</button>
+        </div>
+        <div class="cheat-body" id="cheatBody"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Confetti canvas -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
